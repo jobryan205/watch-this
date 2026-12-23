@@ -14,5 +14,5 @@ To get an app icon, open Chrome's menu and tap **Add to Home screen**.
 ## Change it from your phone
 
 1. In the Claude app, open the **Code** tab and pick this repository.
-2. Say what you want: "make the face a clown", "wait longer before the scare", "make the scream deeper".
+2. Say what you want: "use this picture as the scare", "wait longer before the scare", "make the scream deeper".
 3. When Claude is done, merge the change (or ask Claude to). The site updates in a minute or two.

@@ -12,11 +12,22 @@ The owner has no computer. They make every change from the Code tab in the Claud
 ## Where things are
 
 - `settings.js`: wait times, volume, which picture and sound, when photos are taken. Try here first.
-- `scare.svg`: the face. Or add a picture and set `picture`.
-- `sound.js`: makes the scream from code. Or add an mp3 and set `soundFile`.
+- `scare.mp4`: the creature, a 2.1 second film. `scare.jpg` is a still from it, shown if a phone won't play the film.
+- `sound.js`: makes the scream from code, timed to the film. Or add an mp3 and set `soundFile`.
+- `tools/creature/`: what the film is made from. `creature.glsl` is its shape, skin and lighting, `motion.js` is how it moves, `film.glsl` is the camera look. The app itself doesn't use this folder.
 - `youtube.js`: reads links, loads the player, and fires when the video reaches the chosen time.
 - `app.js`: runs in order: setup, then the video or ready and game, then scare, photos.
 - `style.css`, `index.html`: how it looks and what it says.
+
+## Changing the creature
+
+It is a 3D model written as math, rendered frame by frame with `tools/creature/render.mjs` (instructions at the top of the file). Look at stills with `--at 0.6 --samples 4 --scale 0.5` while you work, and render the whole film last.
+
+A full render takes about 10 minutes on a Mac with a good graphics card. A cloud session has no graphics card, so it will be far slower: check how long one small still takes, work out the total, and tell the owner before starting. Lower `--samples` and `--scale` if needed. If Chrome there can't write H.264 video, save the frames and use ffmpeg.
+
+For a different scare without rendering, use the owner's own picture with `picture` in `settings.js`, or their own film with `film` (plus a `.jpg` with the same name).
+
+The first half second matters most. Keep the lunge early, and keep the silence just before it (`hush`).
 
 ## Keep these true
 

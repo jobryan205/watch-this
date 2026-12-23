@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script src="motion.js"></script>
+<script>
+// Renders one frame at a time. Drive it from outside with renderFrame(settings).
+const STRIP = 120;
+let gl, march, film, target, W, H;
+async function setup(w, h) {
+  W = w; H = h; const c = document.getElementById("c"); c.width = w; c.height = h;
+  gl = c.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+  gl.getExtension("EXT_color_buffer_float"); gl.getExtension("OES_texture_float_linear");
+  const program = async (file) => {
+    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(file + "\n" + gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, make(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}"));
+    gl.attachShader(p, make(gl.FRAGMENT_SHADER, await (await fetch(file, { cache: "no-store" })).text()));
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p;
+  };
+  march = await program("creature.glsl"); film = await program("film.glsl");
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  target = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  gl.getExtension("EXT_float_blend"); gl.bindVertexArray(gl.createVertexArray()); gl.viewport(0, 0, w, h);
+}
+function set(p, values) {
+  gl.useProgram(p);
+  for (const [k, v] of Object.entries(values)) { const l = gl.getUniformLocation(p, k); if (!l) continue;
+    if (typeof v === "number") gl.uniform1f(l, v); else gl["uniform" + v.length + "f"](l, ...v); }
+}
+// pose(s) gives the settings at moment s (0 to 1) while the shutter is open, for motion blur.
+function draw(pose, samples, seed) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  for (let i = 0; i < samples; i++) {
+    const p = pose((i + .5) / samples);
+    set(march, { uRes: [W, H], uJitter: [((i * .7549) % 1) - .5, ((i * .5698) % 1) - .5], uSeed: seed + i * .37, uTime: 0, ...p });
+    // In strips, and waiting for each: one huge draw makes the browser reset the graphics card.
+    gl.enable(gl.SCISSOR_TEST);
+    for (let y = 0; y < H; y += STRIP) {
+      gl.scissor(0, y, W, STRIP); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.readPixels(0, y, 1, 1, gl.RGBA, gl.FLOAT, new Float32Array(4));
+    }
+    gl.disable(gl.SCISSOR_TEST);
+  }
+  if (gl.isContextLost()) throw new Error("The graphics card reset. Make STRIP smaller.");
+  gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const q = pose(.5);
+  set(film, { uRes: [W, H], uCount: samples, uSeed: seed, uExposure: q.uExposure ?? 1, uSplit: q.uSplit ?? .02 });
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
+}
+</script>

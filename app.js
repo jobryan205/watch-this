@@ -13,6 +13,7 @@ let photos = [];        // { blob, url } for each reaction photo, only ever kept
 let chosen = 0;
 let wakeLock;
 let face;               // the scary picture, ready to paint
+let filmReady = false;
 
 function show(screen) {
   document.body.dataset.screen = screen;
@@ -106,7 +107,7 @@ $("arm").onclick = async () => {
     if (decoy === "video") checkVideo();
     preview?.pauseVideo();
     goFullScreen(); // also hides the web address
-    await Promise.all([startCamera(), loadSound(), loadFace()]);
+    await Promise.all([startCamera(), loadSound(), loadScare()]);
     if (decoy === "video") await startVideo();
     else show("ready");
   } catch (err) {
@@ -148,17 +149,34 @@ async function loadSound() {
     if (!file.ok) throw new Error(`Can't find the sound file "${SETTINGS.soundFile}".`);
     scream = await audio.decodeAudioData(await file.arrayBuffer());
   } else {
-    const samples = makeScream(audio.sampleRate);
-    scream = audio.createBuffer(1, samples.length, audio.sampleRate);
-    scream.copyToChannel(samples, 0);
+    const [left, right] = makeScream(audio.sampleRate);
+    scream = audio.createBuffer(2, left.length, audio.sampleRate);
+    scream.copyToChannel(left, 0);
+    scream.copyToChannel(right, 1);
   }
 }
 
-// Paint the picture ahead of time so it appears instantly.
-async function loadFace() {
+// Get everything ready ahead of time so the scare appears instantly.
+async function loadScare() {
+  // The still picture is also the backup, for phones that refuse to play the film.
+  await loadFace(SETTINGS.picture || SETTINGS.film.replace(/\.\w+$/, ".jpg"));
+  if (SETTINGS.picture || filmReady) return;
+  const film = $("film");
+  const file = await fetch(SETTINGS.film);
+  if (!file.ok) throw new Error(`Can't find the film "${SETTINGS.film}".`);
+  film.src = URL.createObjectURL(await file.blob()); // all of it, so it can't stall
+  try {
+    await film.play(); // wakes up the video player now, so there's no delay later
+    film.pause();
+    film.currentTime = 0;
+    filmReady = true;
+  } catch { filmReady = false; }
+}
+
+async function loadFace(name) {
   const img = new Image();
-  img.src = SETTINGS.picture;
-  try { await img.decode(); } catch { throw new Error(`Can't open the picture "${SETTINGS.picture}".`); }
+  img.src = name;
+  try { await img.decode(); } catch { throw new Error(`Can't open the picture "${name}".`); }
   face = document.createElement("canvas");
   face.width = img.width;
   face.height = img.height;
@@ -204,7 +222,7 @@ async function startVideo() {
   $("videoTitle").textContent = title;
   document.title = title || "Video";
   keepAwake();
-  stopWatching = watchFor(player, getTime(), scare);
+  stopWatching = watchFor(player, Math.max(0.1, getTime() - SETTINGS.hush / 1000), scare);
 }
 
 function stopVideo() {
@@ -251,16 +269,29 @@ function nextRound(round) {
 
 // ---------- 4. The scare ----------
 
+// Everything stops and goes black for an instant. Then it screams.
 function scare() {
+  $("scare").className = "screen";
   show("scare");
   player?.pauseVideo();
+  later(SETTINGS.hush, attack);
+}
+
+function attack() {
+  const film = $("film");
+  const usePicture = () => { $("scare").className = "screen picture"; };
+  if (filmReady && !SETTINGS.picture) {
+    $("scare").className = "screen film";
+    if (film.currentTime > 0) film.currentTime = 0;
+    film.play().catch(usePicture);
+  } else usePicture();
   const source = audio.createBufferSource();
   const gain = audio.createGain();
   gain.gain.value = SETTINGS.volume;
   source.buffer = scream;
   source.connect(gain).connect(audio.destination);
   source.start();
-  navigator.vibrate?.([400, 60, 700]);
+  navigator.vibrate?.([140, 30, 1500]);
 
   const shots = [];
   for (const ms of SETTINGS.photoTimes) later(ms, () => { const s = snap(); if (s) shots.push(s); });
@@ -279,6 +310,7 @@ function snap() {
 // ---------- 5. The photos ----------
 
 async function reveal(shots) {
+  $("film").pause();
   stopCamera();
   stopVideo();
   wakeLock?.release();
@@ -333,6 +365,7 @@ function reset(message) {
   photos = [];
   $("big").removeAttribute("src");
   $("strip").replaceChildren();
+  $("film").pause();
   stopCamera();
   stopVideo();
   wakeLock?.release();
