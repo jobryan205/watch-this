@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1600" viewBox="0 0 900 1600">
+  <defs>
+    <radialGradient id="skin" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#f1ecdc"/><stop offset=".5" stop-color="#cfc8b2"/>
+      <stop offset=".8" stop-color="#77725f"/><stop offset="1" stop-color="#1d1b16"/>
+    </radialGradient>
+    <radialGradient id="pit"><stop offset="0" stop-color="#000"/><stop offset=".62" stop-color="#050303"/><stop offset=".82" stop-color="#2a1512" stop-opacity=".85"/><stop offset="1" stop-color="#4a2a22" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d5a32"/><stop offset=".5" stop-color="#d9cc9d"/><stop offset="1" stop-color="#efe6c4"/></linearGradient>
+    <filter id="rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="34"/></filter>
+    <filter id="grime" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".03 .012" numOctaves="5" seed="3"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .07  0 0 0 0 .04  2.6 0 0 0 -1.15"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="head" d="M450 170C215 170 105 370 112 640c5 190 58 330 112 500 45 145 120 300 226 300s181-155 226-300c54-170 107-310 112-500C795 370 685 170 450 170Z"/>
+    <path id="mouth" d="M450 870c-105 0-172 48-180 128-9 105 48 345 180 345s189-240 180-345c-8-80-75-128-180-128Z"/>
+    <clipPath id="inMouth"><use href="#mouth"/></clipPath>
+  </defs>
+  <rect width="900" height="1600" fill="#000"/>
+  <g filter="url(#rough)">
+    <use href="#head" fill="url(#skin)"/>
+    <!-- sunken cheeks, brow and nose -->
+    <g filter="url(#soft)" fill="#1c1510">
+      <path d="M165 760c50 110 80 230 110 400-70-90-115-230-110-400Z" opacity=".8"/>
+      <path d="M735 760c-50 110-80 230-110 400 70-90 115-230 110-400Z" opacity=".8"/>
+      <path d="M170 480c90-70 180-40 250 60-90-30-170-40-250-60Zm560 0c-90-70-180-40-250 60 90-30 170-40 250-60Z" opacity=".9"/>
+      <path d="M418 600c-8 80-30 130-28 170h28zm64 0c8 80 30 130 28 170h-28z" opacity=".55"/>
+    </g>
+    <use href="#head" fill="#fff" filter="url(#grime)"/>
+    <!-- eyes -->
+    <ellipse cx="292" cy="610" rx="142" ry="152" fill="url(#pit)"/>
+    <ellipse cx="608" cy="610" rx="142" ry="152" fill="url(#pit)"/>
+    <path d="M418 772c-16 28-10 48 12 44 8-14 4-32-12-44Zm64 0c16 28 10 48-12 44-8-14-4-32 12-44Z" fill="#080404"/>
+    <!-- mouth -->
+    <use href="#mouth" fill="#3b0d0a" stroke="#2a100c" stroke-width="26"/>
+    <use href="#mouth" fill="#060101"/>
+    <g clip-path="url(#inMouth)">
+      <path d="M330 1290c40-90 200-90 240 0v80H330Z" fill="#4d0f10"/>
+      <g fill="url(#tooth)" stroke="#1a0d06" stroke-width="5">
+        <path d="M286 880l44 0-14 118-20-8Zm46-14l48 0-14 146-22-6Zm50-6l50 0-14 128-24 0Zm52-4l52 0-16 158-24-10Zm54 2l50 0-14 126-24 2Zm52 6l48 0-12 144-24-4Zm50 14l40 4-14 112-20-2Z"/>
+        <path d="M322 1350l12-132 26 6 12 140Zm56 10l12-150 24-2 14 160Zm56 6l14-134 24 0 12 140Zm56-2l12-152 26 4 8 150Zm54-10l14-128 22 2 4 120Z"/>
+      </g>
+    </g>
+    <!-- cracks from the eyes and mouth -->
+    <g fill="none" stroke="#1b0906" stroke-linecap="round" opacity=".85">
+      <path stroke-width="13" d="M262 750c-8 90 14 150 2 250M640 752c10 80-10 170 4 240"/>
+      <path stroke-width="7" d="M318 752c8 60-8 90 0 130M580 756c-6 50 8 80 2 120M450 180c-20 80 24 120 0 220M330 220c10 70-30 110-10 190M590 230c-24 60 20 110 0 170"/>
+    </g>
+    <!-- hair -->
+    <g fill="none" stroke="#050404" stroke-linecap="round">
+      <path stroke-width="58" d="M430 150C230 160 90 330 84 640c-4 260 20 480-20 900M480 150c200 10 330 180 336 490 4 260-20 480 20 900"/>
+      <path stroke-width="24" d="M400 160C250 230 170 380 150 640c-14 240 30 420-10 760M510 160c150 70 220 220 240 480 14 240-30 420 10 760"/>
+      <path stroke-width="9" d="M440 150c-90 120-200 200-214 470-8 180-60 300-40 560M470 150c80 130 190 220 206 450 10 190 50 330 34 580M450 150c-30 130-90 200-100 330M462 150c50 110 70 200 74 300"/>
+    </g>
+  </g>
+  <!-- pinprick pupils, kept sharp -->
+  <g fill="#fff"><g filter="url(#glow)"><circle cx="300" cy="618" r="19"/><circle cx="600" cy="618" r="19"/></g><circle cx="300" cy="618" r="10"/><circle cx="600" cy="618" r="10"/></g>
+</svg>

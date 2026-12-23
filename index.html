@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Odd One Out</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="setup">
+
+  <!-- 1. Only the prankster sees this. -->
+  <main class="screen" id="setup">
+    <h1>Set up the scare</h1>
+    <p>Your friend plays a color game. Then a face screams at them and the front camera catches their reaction.</p>
+
+    <fieldset>
+      <legend>Time until the scare</legend>
+      <div class="choices" id="waits"></div>
+    </fieldset>
+
+    <p class="tip">Turn the volume all the way up. Hand over the phone when you see Odd One Out.</p>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <div class="bottom">
+      <button class="primary" id="arm">Turn on camera</button>
+      <p class="small">Photos stay on this phone unless you share them. Skip anyone with a heart condition or epilepsy.</p>
+    </div>
+  </main>
+
+  <!-- 2. Hand the phone over here. -->
+  <main class="screen" id="ready">
+    <div class="sample" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h1>Odd One Out</h1>
+    <p>One tile is a slightly different color. Tap it. It gets harder, so look closely.</p>
+    <div class="bottom">
+      <button class="primary" id="play">Play</button>
+    </div>
+  </main>
+
+  <!-- 3. The decoy game. -->
+  <main class="screen" id="game">
+    <p class="round">Round <span id="round">1</span></p>
+    <div id="tiles"></div>
+  </main>
+
+  <!-- 4. The scare. -->
+  <div class="screen" id="scare"><canvas id="face"></canvas></div>
+
+  <!-- 5. The photos. -->
+  <main class="screen" id="photos">
+    <h1>Got you</h1>
+    <img id="big" alt="Your reaction">
+    <div id="strip"></div>
+    <div class="actions">
+      <button class="primary" id="share">Share photo</button>
+      <button id="save">Save all</button>
+      <button id="again">Delete and go again</button>
+    </div>
+  </main>
+
+  <video id="camera" playsinline muted></video>
+
+  <script src="settings.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
