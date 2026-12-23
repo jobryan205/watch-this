@@ -1,6 +1,9 @@
 // The easy things to change. Everything else is in app.js, sound.js and style.css.
 const SETTINGS = {
-  // Seconds of the decoy game before the scare. The real moment is random,
+  // What the setup screen starts on: "video" (YouTube) or "game" (Odd One Out).
+  defaultDecoy: "video",
+
+  // Seconds of the color game before the scare. The real moment is random,
   // up to a quarter earlier or later, so nobody can count it down.
   waits: { short: 8, medium: 16, long: 30 },
   defaultWait: "medium",

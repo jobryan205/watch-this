@@ -31,6 +31,7 @@ html, body {
 [data-screen="setup"] #setup,
 [data-screen="ready"] #ready,
 [data-screen="game"] #game,
+[data-screen="video"] #video,
 [data-screen="photos"] #photos { display: flex; }
 [data-screen="scare"] #scare { display: block; }
 
@@ -60,8 +61,38 @@ button:focus-visible { outline: 3px solid #9db6ff; outline-offset: 2px; }
 fieldset { margin: 8px 0 0; padding: 0; border: 0; }
 legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.choices.two { grid-template-columns: 1fr 1fr; }
 .choices button { padding: 8px; font-weight: 500; line-height: 1.25; }
 .choices button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
+
+.group { display: grid; gap: 8px; margin-top: 8px; }
+.group > label { font-weight: 600; }
+.group fieldset { display: grid; gap: 8px; }
+input {
+  width: 100%; min-height: 52px; padding: 0 14px; border: 1px solid #a9adb7; border-radius: 12px;
+  background: #fff; color: var(--ink); font: inherit; /* 16px or more, or iPhones zoom in */
+}
+input::placeholder { color: #7b7f89; }
+input:focus-visible { outline: 3px solid #9db6ff; border-color: var(--accent); }
+.time { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.time label { display: flex; align-items: center; gap: 8px; color: var(--soft); }
+.time input { min-width: 0; font-variant-numeric: tabular-nums; }
+
+/* YouTube players: the setup preview and the one they watch */
+.player { width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+.player.vertical { aspect-ratio: 9 / 16; margin: 0 auto; }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+#preview { border-radius: 12px; }
+#preview.vertical { width: auto; height: 46dvh; }
+[data-screen="video"] { background: #000; }
+#video { max-width: none; justify-content: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+#video p { padding: 0 16px; color: #fff; font-weight: 600; }
+#player { max-height: 82dvh; }
+#player.vertical { width: auto; height: 82dvh; max-width: 100%; }
+@media (orientation: landscape) {
+  #player { width: auto; height: 100dvh; max-height: none; max-width: 100%; margin: 0 auto; }
+  #video p { display: none; }
+}
 
 /* Ready screen: a tiny version of the game */
 .sample { width: 132px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12vh; }

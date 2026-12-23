@@ -1,13 +1,18 @@
 const $ = (id) => document.getElementById(id);
 const camera = $("camera");
 
+let decoy = SETTINGS.defaultDecoy;
 let wait = SETTINGS.defaultWait;
+let link;               // the YouTube video: { id, vertical }
+let preview, player;    // YouTube players: on the setup screen, and the one they watch
+let stopWatching;       // stops waiting for the video to reach the scare
 let audio, scream;      // the sound, ready to play
 let stream;             // the live camera
 let timers = [];
 let photos = [];        // { blob, url } for each reaction photo, only ever kept in memory
 let chosen = 0;
 let wakeLock;
+let face;               // the scary picture, ready to paint
 
 function show(screen) {
   document.body.dataset.screen = screen;
@@ -19,6 +24,67 @@ function later(ms, fn) {
 }
 
 // ---------- 1. Set up ----------
+
+for (const b of $("decoys").children) b.onclick = () => { decoy = b.dataset.decoy; markDecoy(); };
+function markDecoy() {
+  for (const b of $("decoys").children) b.setAttribute("aria-pressed", b.dataset.decoy === decoy);
+  $("videoOptions").hidden = decoy !== "video";
+  $("gameOptions").hidden = decoy !== "game";
+  $("handover").textContent = decoy === "video"
+    ? "Hand over the phone when the video appears, and let them press play."
+    : "Hand over the phone when you see Odd One Out.";
+  $("error").hidden = true;
+  if (decoy !== "video") preview?.pauseVideo();
+}
+markDecoy();
+
+$("link").oninput = async () => {
+  const next = readYouTubeLink($("link").value);
+  if (next && next.id === link?.id) return;
+  link = next;
+  preview?.destroy();
+  preview = null;
+  $("preview").hidden = !link;
+  $("useMoment").hidden = true;
+  $("error").hidden = true;
+  if (!link) return;
+  if (link.seconds) setTime(link.seconds);
+  $("preview").classList.toggle("vertical", link.vertical);
+  const mine = link;
+  const problem = (message) => { if (link === mine && document.body.dataset.screen === "setup") showError(message); };
+  try {
+    const made = await makePlayer($("preview"), mine.id, problem);
+    if (link !== mine) return; // they pasted another link while this one loaded
+    preview = made;
+    $("useMoment").hidden = false;
+  } catch (err) { problem(err.message); }
+};
+
+$("useMoment").onclick = () => { setTime(preview.getCurrentTime()); preview.pauseVideo(); };
+
+function setTime(seconds) {
+  seconds = Math.floor(seconds);
+  $("minutes").value = Math.floor(seconds / 60);
+  $("seconds").value = String(seconds % 60).padStart(2, "0");
+}
+function getTime() {
+  return Number($("minutes").value) * 60 + Number($("seconds").value);
+}
+
+function checkVideo() {
+  if (!link) throw new Error($("link").value.trim() ? "That doesn't look like a YouTube video link." : "Paste a YouTube link first.");
+  if (!(getTime() > 0)) throw new Error("Choose when the scare should happen.");
+  const length = preview?.getDuration?.();
+  if (length && getTime() >= length) {
+    throw new Error(`The scare is set for after the video ends. It's ${Math.floor(length / 60)}:${String(Math.floor(length % 60)).padStart(2, "0")} long.`);
+  }
+}
+
+function showError(message) {
+  $("error").textContent = message;
+  $("error").hidden = false;
+  $("error").scrollIntoView({ block: "center" });
+}
 
 for (const [name, seconds] of Object.entries(SETTINGS.waits)) {
   const b = document.createElement("button");
@@ -37,12 +103,14 @@ $("arm").onclick = async () => {
   $("arm").disabled = true;
   $("error").hidden = true;
   try {
-    await Promise.all([startCamera(), loadSound(), drawFace()]);
-    show("ready");
+    if (decoy === "video") checkVideo();
+    preview?.pauseVideo();
+    goFullScreen(); // also hides the web address
+    await Promise.all([startCamera(), loadSound(), loadFace()]);
+    if (decoy === "video") await startVideo();
+    else show("ready");
   } catch (err) {
-    stopCamera();
-    $("error").textContent = explain(err);
-    $("error").hidden = false;
+    reset(explain(err));
   }
   $("arm").disabled = false;
 };
@@ -87,25 +155,72 @@ async function loadSound() {
 }
 
 // Paint the picture ahead of time so it appears instantly.
-async function drawFace() {
+async function loadFace() {
   const img = new Image();
   img.src = SETTINGS.picture;
   try { await img.decode(); } catch { throw new Error(`Can't open the picture "${SETTINGS.picture}".`); }
+  face = document.createElement("canvas");
+  face.width = img.width;
+  face.height = img.height;
+  face.getContext("2d").drawImage(img, 0, 0);
+  paintFace();
+}
+
+function paintFace() {
+  if (!face) return;
   const canvas = $("face");
   const scale = Math.min(devicePixelRatio || 1, 2);
   canvas.width = innerWidth * scale;
   canvas.height = innerHeight * scale;
-  const fit = Math.max(canvas.width / img.width, canvas.height / img.height);
-  const w = img.width * fit, h = img.height * fit;
-  canvas.getContext("2d").drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  // Upright: fill the screen. Sideways: show the whole face, not just its nose.
+  const fit = canvas.width > canvas.height
+    ? (canvas.height / face.height) * 1.2
+    : Math.max(canvas.width / face.width, canvas.height / face.height);
+  const w = face.width * fit, h = face.height * fit;
+  canvas.getContext("2d").drawImage(face, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
 }
 
-// ---------- 2 and 3. The decoy game ----------
+addEventListener("resize", paintFace); // turning the phone or going full screen
+
+function goFullScreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+}
+
+function keepAwake() {
+  navigator.wakeLock?.request("screen").then((lock) => { wakeLock = lock; }, () => {});
+}
+
+// ---------- 2 and 3. The decoy video ----------
+
+async function startVideo() {
+  $("player").classList.toggle("vertical", link.vertical);
+  $("videoTitle").textContent = "";
+  show("video");
+  player = await makePlayer($("player"), link.id, (message) => {
+    if (document.body.dataset.screen === "video") reset(message);
+  });
+  if (document.body.dataset.screen !== "video") return stopVideo(); // cancelled while loading
+  const title = player.getVideoData?.().title || "";
+  $("videoTitle").textContent = title;
+  document.title = title || "Video";
+  keepAwake();
+  stopWatching = watchFor(player, getTime(), scare);
+}
+
+function stopVideo() {
+  stopWatching?.();
+  stopWatching = null;
+  player?.destroy();
+  player = null;
+  $("player").replaceChildren();
+}
+
+// ---------- 2 and 3. Or the decoy game ----------
 
 $("play").onclick = async () => {
   audio.resume();
-  document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
-  navigator.wakeLock?.request("screen").then((lock) => { wakeLock = lock; }, () => {});
+  goFullScreen();
+  keepAwake();
   show("game");
   nextRound(1);
   const seconds = SETTINGS.waits[wait] * (0.75 + Math.random() * 0.5);
@@ -138,6 +253,7 @@ function nextRound(round) {
 
 function scare() {
   show("scare");
+  player?.pauseVideo();
   const source = audio.createBufferSource();
   const gain = audio.createGain();
   gain.gain.value = SETTINGS.volume;
@@ -164,6 +280,7 @@ function snap() {
 
 async function reveal(shots) {
   stopCamera();
+  stopVideo();
   wakeLock?.release();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (!shots.length) return reset("The camera didn't take any photos. Try again.");
@@ -217,14 +334,18 @@ function reset(message) {
   $("big").removeAttribute("src");
   $("strip").replaceChildren();
   stopCamera();
-  $("error").textContent = message || "";
-  $("error").hidden = !message;
+  stopVideo();
+  wakeLock?.release();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  document.title = "Odd One Out";
+  $("error").hidden = true;
   show("setup");
+  if (message) showError(message);
 }
 
 // If they leave mid-prank, turn the camera off and start over.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && ["ready", "game", "scare"].includes(document.body.dataset.screen)) {
+  if (document.hidden && ["ready", "game", "video", "scare"].includes(document.body.dataset.screen)) {
     reset("The scare was cancelled because the app was closed or the screen turned off.");
   }
 });

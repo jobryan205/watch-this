@@ -15,14 +15,36 @@
   <!-- 1. Only the prankster sees this. -->
   <main class="screen" id="setup">
     <h1>Set up the scare</h1>
-    <p>Your friend plays a color game. Then a face screams at them and the front camera catches their reaction.</p>
+    <p>Your friend watches a video or plays a game. Then a face screams at them and the front camera catches their reaction.</p>
 
     <fieldset>
+      <legend>What they see first</legend>
+      <div class="choices two" id="decoys">
+        <button type="button" data-decoy="video">YouTube video</button>
+        <button type="button" data-decoy="game">Color game</button>
+      </div>
+    </fieldset>
+
+    <div class="group" id="videoOptions">
+      <label for="link">YouTube link</label>
+      <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste a link">
+      <div class="player" id="preview" hidden></div>
+      <fieldset>
+        <legend>Scare them at</legend>
+        <div class="time">
+          <label><input id="minutes" type="number" inputmode="numeric" min="0" placeholder="0"> min</label>
+          <label><input id="seconds" type="number" inputmode="numeric" min="0" max="59" placeholder="00"> sec</label>
+        </div>
+        <button type="button" id="useMoment" hidden>Use this moment in the video</button>
+      </fieldset>
+    </div>
+
+    <fieldset id="gameOptions">
       <legend>Time until the scare</legend>
       <div class="choices" id="waits"></div>
     </fieldset>
 
-    <p class="tip">Turn the volume all the way up. Hand over the phone when you see Odd One Out.</p>
+    <p class="tip">Turn the volume all the way up. <span id="handover"></span></p>
     <p class="error" id="error" role="alert" hidden></p>
 
     <div class="bottom">
@@ -47,6 +69,12 @@
     <div id="tiles"></div>
   </main>
 
+  <!-- Or the decoy video. They press play themselves. -->
+  <main class="screen" id="video">
+    <div class="player" id="player"></div>
+    <p id="videoTitle"></p>
+  </main>
+
   <!-- 4. The scare. -->
   <div class="screen" id="scare"><canvas id="face"></canvas></div>
 
@@ -66,6 +94,7 @@
 
   <script src="settings.js"></script>
   <script src="sound.js"></script>
+  <script src="youtube.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

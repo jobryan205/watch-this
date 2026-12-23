@@ -1,12 +1,13 @@
 # Jumpscare
 
-Hand someone your phone to play a color game. A few seconds in, a face screams at them and the front camera catches their reaction. Photos stay on the phone.
+Hand someone your phone to watch a YouTube video or play a color game. At the moment you chose, a face screams at them and the front camera catches their reaction. Photos stay on the phone.
 
 ## Use it
 
-1. Open the site in Chrome, turn the volume up and tap **Turn on camera**.
-2. When you see **Odd One Out**, hand over the phone.
-3. After the scare, share or save the photos, or delete them and go again.
+1. Open the site in Chrome. Paste a YouTube link and set when the scare happens, or play the video and tap **Use this moment in the video**. Or pick the color game.
+2. Turn the volume up and tap **Turn on camera**.
+3. When the video or game appears, hand over the phone and let them press play.
+4. After the scare, share or save the photos, or delete them and go again.
 
 To get an app icon, open Chrome's menu and tap **Add to Home screen**.
 
