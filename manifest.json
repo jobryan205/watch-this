@@ -1,6 +1,6 @@
 {
-  "name": "Odd One Out",
-  "short_name": "Odd One Out",
+  "name": "Watch This",
+  "short_name": "Watch This",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

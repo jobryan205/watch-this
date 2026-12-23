@@ -337,7 +337,7 @@ function reset(message) {
   stopVideo();
   wakeLock?.release();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  document.title = "Odd One Out";
+  document.title = "Watch This";
   $("error").hidden = true;
   show("setup");
   if (message) showError(message);
