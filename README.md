@@ -1,15 +1,13 @@
-# Jumpscare
+# Troy's Game
 
-Hand someone your phone to watch a YouTube video or play a color game. At the moment you chose, a face screams at them and the front camera catches their reaction. Photos stay on the phone.
+A prank you text to friends. They press play, watch a calm video, get jumpscared, and their front camera catches it. The photos stay on their phone, and the last screen asks them to text them back to Troy.
 
 ## Use it
 
-1. Open the site in Chrome. Use the classic car drive, which needs no setup. Or paste any YouTube link and set when the scare happens, or play the video and tap **Use this moment in the video**. Or pick the color game.
-2. Turn the volume up and tap **Turn on camera**.
-3. When the video or game appears, hand over the phone and let them press play.
-4. After the scare, share or save the photos, or delete them and go again.
+1. Text friends this link: https://jobryan205.github.io/watch-this/
+2. For a different YouTube video, or a color game, make a link at https://jobryan205.github.io/watch-this/setup.html
 
-To get an app icon, open Chrome's menu and tap **Add to Home screen**.
+Don't send it to anyone with a heart condition or epilepsy.
 
 ## Change it from your phone
 

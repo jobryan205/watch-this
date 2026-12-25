@@ -1,6 +1,11 @@
-# Jumpscare
+# Troy's Game (a jumpscare prank)
 
-A prank web app. The victim watches any YouTube video or plays a color game (Odd One Out), then a creature screams at them and the front camera takes five photos of their reaction. The third choice, the classic car ad, keeps its own original zombie: the owner asked for that, so never put our creature or scream over it. There the app only takes the photos.
+Troy texts the link to friends. They open it on their own phones, see "Press the button to play Troy's game", allow the camera and press play. They're told "First, watch this video", get scared, and the front camera takes five photos. The last screen shows the photos and asks them to text them back to Troy.
+
+- `index.html` + `app.js`: everything the friend sees. A plain link plays the classic car ad.
+- `setup.html` + `setup.js`: Troy's private page for making links with a different YouTube video or the color game. The link carries the choice (`?v=ID&at=SECONDS`, `?game=medium`).
+
+The classic car ad keeps its own original zombie: the owner asked for that, so never put our creature or scream over it. There the app only takes the photos. The other choices use our creature.
 
 The owner has no computer. They make every change from the Code tab in the Claude app on an Android phone and test on the live site. So:
 
@@ -16,7 +21,7 @@ The owner has no computer. They make every change from the Code tab in the Claud
 - `sound.js`: makes the scream from code, timed to the film. Or add an mp3 and set `soundFile`.
 - `tools/creature/`: what the film is made from. `creature.glsl` is its shape, skin and lighting, `motion.js` is how it moves, `film.glsl` is the camera look. The app itself doesn't use this folder.
 - `youtube.js`: reads links, loads the player, and fires when the video reaches the chosen time.
-- `app.js`: runs in order: setup, then the video or ready and game, then scare, photos.
+- `app.js`: runs in order: start, then the video or game, then scare, photos.
 - `style.css`, `index.html`: how it looks and what it says.
 
 ## Changing the creature
@@ -31,9 +36,9 @@ The first half second matters most. Real phones can take most of a second to sta
 
 ## Keep these true
 
-- Photos stay on the phone. Never upload them or send them anywhere without the person tapping Share or Save.
+- Photos stay on the friend's phone. Never upload them or send them anywhere by themselves. Friends see the photos and choose whether to send them, and the last screen says so. Keep asking for the camera openly, on the first screen.
 - The person who was scared sees the photos right away and can delete them.
 - The camera turns off as soon as the photos are taken, or if the app is closed.
 - No fast full-screen flashing (more than 3 times a second), because it can trigger seizures.
 - YouTube's own full screen button stays off. It would cover the scare.
-- Until the scare, nothing on the game screens should give it away.
+- Before the scare, nothing the friend can see may hint at it: not the text, the loading and error messages, the page title, or the preview that shows when the link is texted.

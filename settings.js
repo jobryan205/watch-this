@@ -1,7 +1,7 @@
 // The easy things to change. Everything else is in app.js, sound.js and style.css.
 const SETTINGS = {
-  // What the setup screen starts on: "classic" (the car drive), "video" (any
-  // YouTube link) or "game" (Odd One Out).
+  // What a plain link plays: "classic" (the car drive) or "game" (the color game).
+  // setup.html makes links for the other choices, and for any YouTube video.
   defaultDecoy: "classic",
 
   // The classic car ad. It plays untouched, with its own zombie and scream, which

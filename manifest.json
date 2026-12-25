@@ -1,6 +1,6 @@
 {
-  "name": "Watch This",
-  "short_name": "Watch This",
+  "name": "Troy's Game",
+  "short_name": "Troy's Game",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Make a link</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="setup">
+  <main class="screen" id="setup">
+    <h1>Make a link to send</h1>
+    <p>Your friend opens it, presses play and gets scared. Their photos stay on their phone until they send them to you.</p>
+
+    <fieldset>
+      <legend>What they see first</legend>
+      <div class="choices" id="decoys">
+        <button type="button" data-decoy="classic">Classic car drive</button>
+        <button type="button" data-decoy="video">Any YouTube video</button>
+        <button type="button" data-decoy="game">Color game</button>
+      </div>
+    </fieldset>
+
+    <p id="classicOptions">The famous calm video of a car winding through green hills, with its original zombie about 14 seconds in.</p>
+
+    <div class="group" id="videoOptions">
+      <label for="link">YouTube link</label>
+      <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste a link">
+      <div class="player" id="preview" hidden></div>
+      <fieldset>
+        <legend>Scare them at</legend>
+        <div class="time">
+          <label><input id="minutes" type="number" inputmode="numeric" min="0" placeholder="0"> min</label>
+          <label><input id="seconds" type="number" inputmode="numeric" min="0" max="59" placeholder="00"> sec</label>
+        </div>
+        <button type="button" id="useMoment" hidden>Use this moment in the video</button>
+      </fieldset>
+    </div>
+
+    <fieldset id="gameOptions">
+      <legend>Time until the scare</legend>
+      <div class="choices" id="waits"></div>
+    </fieldset>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <div class="bottom">
+      <p class="link" id="made" hidden></p>
+      <button class="primary" id="send">Share the link</button>
+      <button id="try">Try it on this phone</button>
+      <p class="small">Don't send it to anyone with a heart condition or epilepsy.</p>
+    </div>
+  </main>
+
+  <script src="settings.js"></script>
+  <script src="youtube.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

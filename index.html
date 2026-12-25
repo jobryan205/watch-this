@@ -3,95 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Watch This</title>
+  <title>Troy's Game</title>
+  <!-- What shows up when the link is texted -->
+  <meta property="og:title" content="Troy's Game">
+  <meta property="og:description" content="Press play">
+  <meta property="og:image" content="https://jobryan205.github.io/watch-this/icon-512.png">
+  <meta property="og:url" content="https://jobryan205.github.io/watch-this/">
   <meta name="theme-color" content="#ffffff">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-screen="setup">
+<body data-screen="start">
 
-  <!-- 1. Only the prankster sees this. -->
-  <main class="screen" id="setup">
-    <h1>Set up the scare</h1>
-    <p>Your friend watches a video or plays a game. Then something screams at them and the front camera catches their reaction.</p>
-
-    <fieldset>
-      <legend>What they see first</legend>
-      <div class="choices" id="decoys">
-        <button type="button" data-decoy="classic">Classic car drive</button>
-        <button type="button" data-decoy="video">Any YouTube video</button>
-        <button type="button" data-decoy="game">Color game</button>
-      </div>
-    </fieldset>
-
-    <p id="classicOptions">The famous calm video of a car winding through green hills, with its original zombie about 14 seconds in. The camera catches their reaction.</p>
-
-    <div class="group" id="videoOptions">
-      <label for="link">YouTube link</label>
-      <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste a link">
-      <div class="player" id="preview" hidden></div>
-      <fieldset>
-        <legend>Scare them at</legend>
-        <div class="time">
-          <label><input id="minutes" type="number" inputmode="numeric" min="0" placeholder="0"> min</label>
-          <label><input id="seconds" type="number" inputmode="numeric" min="0" max="59" placeholder="00"> sec</label>
-        </div>
-        <button type="button" id="useMoment" hidden>Use this moment in the video</button>
-      </fieldset>
-    </div>
-
-    <fieldset id="gameOptions">
-      <legend>Time until the scare</legend>
-      <div class="choices" id="waits"></div>
-    </fieldset>
-
-    <p class="tip">Turn the volume all the way up. <span id="handover"></span></p>
-    <p class="error" id="error" role="alert" hidden></p>
-
-    <div class="bottom">
-      <button class="primary" id="arm">Turn on camera</button>
-      <p class="small">Photos stay on this phone unless you share them. Skip anyone with a heart condition or epilepsy.</p>
-    </div>
-  </main>
-
-  <!-- 2. Hand the phone over here. -->
-  <main class="screen" id="ready">
+  <!-- 1. What friends see when they open the link. Nothing here may hint at the scare. -->
+  <main class="screen" id="start">
     <div class="sample" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <h1>Odd One Out</h1>
-    <p>One tile is a slightly different color. Tap it. It gets harder, so look closely.</p>
+    <h1>Press the button to play Troy's game</h1>
+    <p>Make sure to enable your camera when it asks, and turn your sound up.</p>
+    <p class="error" id="error" role="alert" hidden></p>
     <div class="bottom">
-      <button class="primary" id="play">Play</button>
+      <button class="primary" id="play"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1.8v14.4a1 1 0 0 0 1.5.9l12.4-7.2a1 1 0 0 0 0-1.8L2.5 .9A1 1 0 0 0 1 1.8Z" fill="currentColor"/></svg><span id="playLabel">Play</span></button>
     </div>
   </main>
 
-  <!-- 3. The decoy game. -->
+  <!-- 2. The decoy game. -->
   <main class="screen" id="game">
     <p class="round">Round <span id="round">1</span></p>
+    <p class="how">Tap the tile that's a different color</p>
     <div id="tiles"></div>
   </main>
 
-  <!-- Or the decoy video. They press play themselves. -->
+  <!-- Or the decoy video. -->
   <main class="screen" id="video">
+    <h1>First, watch this video</h1>
     <div class="player" id="player"></div>
-    <p id="videoTitle"></p>
   </main>
 
-  <!-- 4. The scare. -->
+  <!-- 3. The scare. -->
   <div id="scare" aria-hidden="true">
     <div id="creature"><canvas id="face"></canvas><video id="film" playsinline muted preload="auto"></video></div>
   </div>
 
-  <!-- 5. The photos. -->
+  <!-- 4. The photos. -->
   <main class="screen" id="photos">
-    <h1>Got you</h1>
+    <h1>Got you!</h1>
+    <p>Please text these photos back to Troy.</p>
     <img id="big" alt="Your reaction">
     <div id="strip"></div>
     <div class="actions">
-      <button class="primary" id="share">Share photo</button>
-      <button id="save">Save all</button>
-      <button id="again">Delete and go again</button>
+      <button class="primary" id="text">Text them to Troy</button>
+      <button id="save">Download photos</button>
+      <button id="again">Delete photos</button>
+      <p class="small">They're only on your phone until you send them.</p>
     </div>
   </main>
 
