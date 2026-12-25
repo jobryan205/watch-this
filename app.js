@@ -103,6 +103,7 @@ markWait();
 
 $("arm").onclick = async () => {
   $("arm").disabled = true;
+  $("arm").textContent = "Getting ready…";
   $("error").hidden = true;
   try {
     if (decoy === "video") checkVideo();
@@ -116,6 +117,7 @@ $("arm").onclick = async () => {
     reset(explain(err));
   }
   $("arm").disabled = false;
+  $("arm").textContent = "Turn on camera";
 };
 
 function explain(err) {
@@ -179,19 +181,40 @@ function letSoundSleep() {
 // Get everything ready ahead of time so the scare appears instantly.
 async function loadScare() {
   // The still is the film's first frame. It shows instantly, and stays if the film won't play.
-  await loadFace(SETTINGS.picture || SETTINGS.film.replace(/\.\w+$/, ".jpg"));
+  const name = SETTINGS.picture || SETTINGS.film.replace(/\.\w+$/, ".jpg");
+  const slow = new Error("The scare is taking too long to load. Check your internet connection and try again.");
+  if (!face) await Promise.race([loadFace(name), wait4(15000).then(() => { throw slow; })]);
   if (SETTINGS.picture) return;
+  // Never keep them waiting for the film. If it's slow, the still does the scaring.
+  await Promise.race([prepareFilm(), wait4(6000)]);
+}
+
+const wait4 = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// The download starts as soon as the app opens, so it's usually done before it's needed.
+let filmFile;
+function downloadFilm() {
+  return filmFile ??= (async () => {
+    const file = await fetch(SETTINGS.film, { signal: AbortSignal.timeout?.(60000) });
+    if (!file.ok) throw new Error(`Can't find the film "${SETTINGS.film}".`);
+    return file.blob(); // all of it, so it can't stall halfway
+  })().catch((err) => { filmFile = null; console.warn(err.message); });
+}
+if (!SETTINGS.picture) downloadFilm();
+
+let filmPrep;
+function prepareFilm() {
   const film = $("film");
   if (filmReady) return rewind(film);
-  const file = await fetch(SETTINGS.film);
-  if (!file.ok) throw new Error(`Can't find the film "${SETTINGS.film}".`);
-  film.src = URL.createObjectURL(await file.blob()); // all of it, so it can't stall
-  try {
+  return filmPrep ??= (async () => {
+    const blob = await downloadFilm();
+    if (!blob) return;
+    film.src = URL.createObjectURL(blob);
     await film.play(); // wakes up the video player now, so there's no delay later
     film.pause();
     await rewind(film);
     filmReady = true;
-  } catch { filmReady = false; }
+  })().catch(() => {}).finally(() => { filmPrep = null; });
 }
 
 function rewind(film) {
