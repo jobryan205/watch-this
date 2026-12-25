@@ -1,6 +1,6 @@
 # Jumpscare
 
-A prank web app. The victim watches a YouTube video or plays a color game (Odd One Out), a face screams at them, and the front camera takes five photos of their reaction.
+A prank web app. The victim watches a classic car ad or any YouTube video, or plays a color game (Odd One Out), a face screams at them, and the front camera takes five photos of their reaction.
 
 The owner has no computer. They make every change from the Code tab in the Claude app on an Android phone and test on the live site. So:
 
@@ -11,7 +11,7 @@ The owner has no computer. They make every change from the Code tab in the Claud
 
 ## Where things are
 
-- `settings.js`: wait times, volume, which picture and sound, when photos are taken. Try here first.
+- `settings.js`: the classic video and its scare time, wait times, volume, which picture and sound, when photos are taken. Try here first.
 - `scare.mp4`: the creature, a 1.8 second film. `scare.jpg` is its first frame.
 - `sound.js`: makes the scream from code, timed to the film. Or add an mp3 and set `soundFile`.
 - `tools/creature/`: what the film is made from. `creature.glsl` is its shape, skin and lighting, `motion.js` is how it moves, `film.glsl` is the camera look. The app itself doesn't use this folder.

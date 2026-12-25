@@ -1,7 +1,11 @@
 // The easy things to change. Everything else is in app.js, sound.js and style.css.
 const SETTINGS = {
-  // What the setup screen starts on: "video" (YouTube) or "game" (Odd One Out).
-  defaultDecoy: "video",
+  // What the setup screen starts on: "classic" (the car drive), "video" (any
+  // YouTube link) or "game" (Odd One Out).
+  defaultDecoy: "classic",
+
+  // The classic car ad. Its own zombie walks in at 14.15 seconds, so ours comes just before.
+  classic: { link: "https://www.youtube.com/watch?v=GMgsFZ4rkEI", scareAt: 13.85 },
 
   // Seconds of the color game before the scare. The real moment is random,
   // up to a quarter earlier or later, so nobody can count it down.

@@ -29,9 +29,10 @@ function later(ms, fn) {
 for (const b of $("decoys").children) b.onclick = () => { decoy = b.dataset.decoy; markDecoy(); };
 function markDecoy() {
   for (const b of $("decoys").children) b.setAttribute("aria-pressed", b.dataset.decoy === decoy);
+  $("classicOptions").hidden = decoy !== "classic";
   $("videoOptions").hidden = decoy !== "video";
   $("gameOptions").hidden = decoy !== "game";
-  $("handover").textContent = decoy === "video"
+  $("handover").textContent = decoy !== "game"
     ? "Hand over the phone when the video appears, and let them press play."
     : "Hand over the phone when you see Odd One Out.";
   $("error").hidden = true;
@@ -108,7 +109,8 @@ $("arm").onclick = async () => {
     preview?.pauseVideo();
     goFullScreen(); // also hides the web address
     await Promise.all([startCamera(), loadSound(), loadScare()]);
-    if (decoy === "video") await startVideo();
+    if (decoy === "classic") await startVideo(readYouTubeLink(SETTINGS.classic.link), SETTINGS.classic.scareAt);
+    else if (decoy === "video") await startVideo(link, getTime());
     else show("ready");
   } catch (err) {
     reset(explain(err));
@@ -238,11 +240,11 @@ function keepAwake() {
 
 // ---------- 2 and 3. The decoy video ----------
 
-async function startVideo() {
-  $("player").classList.toggle("vertical", link.vertical);
+async function startVideo(video, scareAt) {
+  $("player").classList.toggle("vertical", video.vertical);
   $("videoTitle").textContent = "";
   show("video");
-  player = await makePlayer($("player"), link.id, (message) => {
+  player = await makePlayer($("player"), video.id, (message) => {
     if (document.body.dataset.screen === "video") reset(message);
   });
   if (document.body.dataset.screen !== "video") return stopVideo(); // cancelled while loading
@@ -250,7 +252,7 @@ async function startVideo() {
   $("videoTitle").textContent = title;
   document.title = title || "Video";
   keepAwake();
-  stopWatching = watchFor(player, getTime(), scare);
+  stopWatching = watchFor(player, scareAt, scare);
 }
 
 function stopVideo() {

@@ -4,7 +4,7 @@ Hand someone your phone to watch a YouTube video or play a color game. At the mo
 
 ## Use it
 
-1. Open the site in Chrome. Paste a YouTube link and set when the scare happens, or play the video and tap **Use this moment in the video**. Or pick the color game.
+1. Open the site in Chrome. Use the classic car drive, which needs no setup. Or paste any YouTube link and set when the scare happens, or play the video and tap **Use this moment in the video**. Or pick the color game.
 2. Turn the volume up and tap **Turn on camera**.
 3. When the video or game appears, hand over the phone and let them press play.
 4. After the scare, share or save the photos, or delete them and go again.
