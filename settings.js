@@ -8,21 +8,19 @@ const SETTINGS = {
   waits: { short: 8, medium: 16, long: 30 },
   defaultWait: "medium",
 
-  // The scare is a short film of a creature. To use your own picture instead,
+  // The scare is a short film of a creature. Its first frame, a .jpg with the same
+  // name, shows instantly while the film gets going. To use your own picture instead,
   // add it to this folder and put its name in "picture", like "clown.jpg".
   film: "scare.mp4",
   picture: "",
-
-  // Black silence just before the scream, in milliseconds. It makes the scream hit harder.
-  hush: 260,
 
   // Leave empty for the built-in scream, or name an .mp3 or .wav in this folder.
   soundFile: "",
   volume: 1, // 0 is silent, 1 is as loud as the phone's volume allows
 
   // When each photo is taken, in milliseconds after the scream starts.
-  photoTimes: [250, 500, 800, 1200, 1700],
+  photoTimes: [250, 500, 800, 1200, 1600],
   mainPhoto: 2, // which of those is shown large first, counting from 0
 
-  scareLength: 2200, // milliseconds from the scream to the photos
+  scareLength: 1900, // milliseconds from the scream to the photos
 };

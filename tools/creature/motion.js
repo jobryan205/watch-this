@@ -1,6 +1,7 @@
 // How the creature moves. creatureAt(t) gives every setting at t seconds.
-// The lunge must land early: people flinch within a third of a second.
-const MOVIE = { width: 720, height: 1440, fps: 30, seconds: 2.1 };
+// The film starts at 0.2667s, with the lunge already landed: the first frame must be the
+// full-size face, because anything dark or distant before it reads as a delay.
+const MOVIE = { width: 720, height: 1440, fps: 30, start: 8 / 30, seconds: 1.8 };
 
 function creatureAt(t) {
   const mix = (a, b, k) => a + (b - a) * k;

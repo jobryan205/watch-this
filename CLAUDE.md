@@ -12,7 +12,7 @@ The owner has no computer. They make every change from the Code tab in the Claud
 ## Where things are
 
 - `settings.js`: wait times, volume, which picture and sound, when photos are taken. Try here first.
-- `scare.mp4`: the creature, a 2.1 second film. `scare.jpg` is a still from it, shown if a phone won't play the film.
+- `scare.mp4`: the creature, a 1.8 second film. `scare.jpg` is its first frame.
 - `sound.js`: makes the scream from code, timed to the film. Or add an mp3 and set `soundFile`.
 - `tools/creature/`: what the film is made from. `creature.glsl` is its shape, skin and lighting, `motion.js` is how it moves, `film.glsl` is the camera look. The app itself doesn't use this folder.
 - `youtube.js`: reads links, loads the player, and fires when the video reaches the chosen time.
@@ -27,7 +27,7 @@ A full render takes about 10 minutes on a Mac with a good graphics card. A cloud
 
 For a different scare without rendering, use the owner's own picture with `picture` in `settings.js`, or their own film with `film` (plus a `.jpg` with the same name).
 
-The first half second matters most. Keep the lunge early, and keep the silence just before it (`hush`).
+The first half second matters most. Real phones can take most of a second to start a video, so nothing may wait on the film: the still face (`scare.jpg`, the film's exact first frame) and the scream go first, and the film takes over once it has a picture up. The owner tried a version with a moment of black first and hated the delay. Never put black, dark or distant frames before the face.
 
 ## Keep these true
 

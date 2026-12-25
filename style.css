@@ -33,7 +33,6 @@ html, body {
 [data-screen="game"] #game,
 [data-screen="video"] #video,
 [data-screen="photos"] #photos { display: flex; }
-[data-screen="scare"] #scare { display: block; }
 
 h1 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; }
 p { margin: 0; color: var(--soft); }
@@ -107,21 +106,27 @@ input:focus-visible { outline: 3px solid #9db6ff; border-color: var(--accent); }
 #tiles.wrong { animation: nudge 0.25s; }
 @keyframes nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-/* Scare */
-#scare { position: fixed; inset: 0; max-width: none; padding: 0; background: #000; overflow: hidden; }
-#scare > * { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-#film { object-fit: cover; }
-@media (orientation: landscape) { #film { object-fit: contain; transform: scale(1.35); } }
-#scare.film #film, #scare.picture #face { visibility: visible; }
-#scare.picture #face { animation: lunge 0.16s cubic-bezier(0.1, 0.9, 0.3, 1) both, shake 0.11s 0.16s linear infinite; }
-@keyframes lunge { from { transform: scale(0.35); } to { transform: scale(1.12); } }
-@keyframes shake {
-  0%, 100% { transform: scale(1.12) translate(0, 0); }
-  25% { transform: scale(1.15) translate(-2%, 1%) rotate(-1deg); }
-  50% { transform: scale(1.13) translate(2%, -1%) rotate(1deg); }
-  75% { transform: scale(1.16) translate(-1%, -1.5%); }
+/* Scare. It always sits on top, ready but see-through, so the phone has nothing to load
+   or draw when the moment comes. The still face shows at once; the film covers it when it starts. */
+#scare {
+  position: fixed; inset: 0; z-index: 10; overflow: hidden; background: #000;
+  opacity: 0; pointer-events: none; will-change: opacity;
 }
-@media (prefers-reduced-motion: reduce) { #scare.picture #face { animation: none; } }
+[data-screen="scare"], [data-screen="scare"] #scare { opacity: 1; background: #000; }
+#creature, #creature > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#film { object-fit: cover; opacity: 0; }
+#scare.film #film { opacity: 1; }
+@media (orientation: landscape) { #film { object-fit: contain; transform: scale(1.35); } }
+#scare.go #creature { animation: loom 0.09s cubic-bezier(0.1, 0.8, 0.3, 1) both; }
+#scare.go:not(.film) #face { animation: shake 0.11s linear infinite; }
+@keyframes loom { from { transform: scale(0.8); } to { transform: none; } }
+@keyframes shake {
+  0%, 100% { transform: none; }
+  25% { transform: scale(1.03) translate(-1.5%, 0.8%) rotate(-0.8deg); }
+  50% { transform: scale(1.01) translate(1.5%, -0.8%) rotate(0.8deg); }
+  75% { transform: scale(1.04) translate(-0.8%, -1.2%); }
+}
+@media (prefers-reduced-motion: reduce) { #scare.go #creature, #scare.go:not(.film) #face { animation: none; } }
 
 /* Photos */
 [data-screen="photos"] { background: #101114; }

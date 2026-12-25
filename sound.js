@@ -1,10 +1,9 @@
 // Builds the scream from scratch, timed to the film:
-//   0.00s  the hit, and a shriek of clashing strings
-//   0.10s  the scream, three throats at once, as the creature lunges
-//   1.65s  the sound is swallowed as its mouth closes over you, then cut dead
+//   0.00s  everything at once: the hit, clashing strings, and three throats screaming
+//   1.40s  the sound is swallowed as its mouth closes over you, then cut dead
 // Returns two channels of raw samples (-1 to 1): [left, right].
 function makeScream(rate) {
-  const seconds = 2.1, n = Math.floor(rate * seconds), TAU = Math.PI * 2;
+  const seconds = 1.85, n = Math.floor(rate * seconds), TAU = Math.PI * 2;
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 1073741823.5 - 1; };
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -29,22 +28,22 @@ function makeScream(rate) {
       const t = i / rate - start;
       drift += (rnd() - drift) * 0.006;
       if (i % Math.floor(rate / 23) === 0) jump = rnd() * tear;
-      const rise = 1 - Math.exp(-t * 16);
+      const rise = 1 - Math.exp(-t * 30);
       const pitch = (low + (high - low) * rise) * (1 + 0.03 * Math.sin(TAU * 7.3 * t) + drift * 0.9 + jump * 0.035) * (1 - 0.10 * clamp01((t - 0.9) / 0.6));
       phase = (phase + pitch / rate) % 1;
       sub = (sub + pitch * 0.5 / rate) % 1;                       // the voice cracking into two
       shudder += (62 + 26 * Math.sin(TAU * 2.7 * t) + 120 * drift) / rate;
       const rough = 0.55 + 0.45 * Math.abs(Math.sin(Math.PI * shudder));
       breath = rnd();
-      raw[i] = ((phase * 2 - 1) + (sub < 0.5 ? 0.32 : -0.32) * tear + breath * 0.16) * rough * Math.min(1, t / 0.012);
+      raw[i] = ((phase * 2 - 1) + (sub < 0.5 ? 0.32 : -0.32) * tear + breath * 0.16) * rough * Math.min(1, t / 0.004);
     }
     for (const [f0, f1, q, g] of formants) band(raw, f0, f1, q, g, out);
     return out;
   }
 
-  const girl = throat(0.10, 620, 1480, 0.9, [[1250, 1500, 3, 1], [2350, 2700, 4, 1.1], [3500, 3700, 5, 1], [5200, 5200, 4, 0.5]]);
-  const woman = throat(0.12, 380, 930, 1, [[950, 1200, 3, 1.1], [1700, 1950, 4, 1], [3000, 3100, 5, 0.9]]);
-  const beast = throat(0.06, 74, 128, 1, [[420, 640, 2, 1.3], [980, 1100, 3, 1.1], [2100, 1900, 3, 0.7]]);
+  const girl = throat(0, 620, 1480, 0.9, [[1250, 1500, 3, 1], [2350, 2700, 4, 1.1], [3500, 3700, 5, 1], [5200, 5200, 4, 0.5]]);
+  const woman = throat(0.01, 380, 930, 1, [[950, 1200, 3, 1.1], [1700, 1950, 4, 1], [3000, 3100, 5, 0.9]]);
+  const beast = throat(0, 74, 128, 1, [[420, 640, 2, 1.3], [980, 1100, 3, 1.1], [2100, 1900, 3, 0.7]]);
 
   // Violins all wrong at once: neighbouring notes, sliding upward.
   const strings = track();
@@ -81,7 +80,7 @@ function makeScream(rate) {
       taps.forEach((d, k) => { if (i > d) x += dry[i - d] * (0.22 - k * 0.05); });
       x = Math.tanh(x * drive * 1.45);
       // swallowed: the highs close off, and it drops to a wet rumble
-      const gone = clamp01((t - 1.68) / 0.26);
+      const gone = clamp01((t - 1.41) / 0.26);
       const k = 1 - Math.exp(-TAU * (18000 * Math.pow(0.012, gone)) / rate);
       lp += (x - lp) * k; lp2 += (lp - lp2) * k;
       out[i] = (gone > 0 ? lp2 : x) * 0.98 * Math.min(1, i / (rate * 0.0015)) * clamp01((seconds - 0.03 - t) / 0.02);

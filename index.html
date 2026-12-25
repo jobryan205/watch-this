@@ -76,7 +76,9 @@
   </main>
 
   <!-- 4. The scare. -->
-  <div class="screen" id="scare"><video id="film" playsinline muted preload="auto"></video><canvas id="face"></canvas></div>
+  <div id="scare" aria-hidden="true">
+    <div id="creature"><canvas id="face"></canvas><video id="film" playsinline muted preload="auto"></video></div>
+  </div>
 
   <!-- 5. The photos. -->
   <main class="screen" id="photos">

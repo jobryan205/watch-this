@@ -1,4 +1,4 @@
-// Renders the creature film to ../../scare.mp4 and a still from it to ../../scare.jpg.
+// Renders the creature film to ../../scare.mp4 and its first frame to ../../scare.jpg.
 //   cd tools/creature && npm install puppeteer-core mp4-muxer && node render.mjs
 // Options: --samples 16 (quality)  --scale 1 (0.5 is a quick half-size test)  --at 0.6 (one still, saved as still.png)
 // Needs Google Chrome, and really wants a graphics card. Without one, expect a very long wait.
@@ -43,8 +43,8 @@ if (at !== null) {
   });
   const total = Math.round(movie.seconds * movie.fps);
   for (let i = 0; i < total; i++) {
-    const jpg = await drawAt(i / movie.fps, "image/jpeg");
-    if (i === Math.round(0.6 * movie.fps)) await writeFile(join(site, "scare.jpg"), Buffer.from(jpg, "base64")); // the app's backup picture
+    const jpg = await drawAt(movie.start + i / movie.fps, "image/jpeg");
+    if (i === 0) await writeFile(join(site, "scare.jpg"), Buffer.from(jpg, "base64"));
     await page.evaluate((i) => {
       const f = new VideoFrame(document.getElementById("c"), { timestamp: i * 1e6 / MOVIE.fps, duration: 1e6 / MOVIE.fps });
       encoder.encode(f, { keyFrame: i % 15 === 0 }); f.close();

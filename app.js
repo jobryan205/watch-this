@@ -143,6 +143,7 @@ async function loadSound() {
   if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: ignore the silent switch
   audio ??= new AudioContext();
   audio.resume();
+  keepSoundAwake();
   if (scream) return;
   if (SETTINGS.soundFile) {
     const file = await fetch(SETTINGS.soundFile);
@@ -156,21 +157,48 @@ async function loadSound() {
   }
 }
 
+// Phones switch the speaker off when it's quiet, then take a moment to wake it.
+// A hum far too faint to hear keeps it on, so the scream starts on time.
+let hum;
+function keepSoundAwake() {
+  if (hum) return;
+  hum = audio.createOscillator();
+  const faint = audio.createGain();
+  faint.gain.value = 0.0002;
+  hum.frequency.value = 30;
+  hum.connect(faint).connect(audio.destination);
+  hum.start();
+}
+function letSoundSleep() {
+  hum?.stop();
+  hum = null;
+}
+
 // Get everything ready ahead of time so the scare appears instantly.
 async function loadScare() {
-  // The still picture is also the backup, for phones that refuse to play the film.
+  // The still is the film's first frame. It shows instantly, and stays if the film won't play.
   await loadFace(SETTINGS.picture || SETTINGS.film.replace(/\.\w+$/, ".jpg"));
-  if (SETTINGS.picture || filmReady) return;
+  if (SETTINGS.picture) return;
   const film = $("film");
+  if (filmReady) return rewind(film);
   const file = await fetch(SETTINGS.film);
   if (!file.ok) throw new Error(`Can't find the film "${SETTINGS.film}".`);
   film.src = URL.createObjectURL(await file.blob()); // all of it, so it can't stall
   try {
     await film.play(); // wakes up the video player now, so there's no delay later
     film.pause();
-    film.currentTime = 0;
+    await rewind(film);
     filmReady = true;
   } catch { filmReady = false; }
+}
+
+function rewind(film) {
+  if (film.currentTime === 0) return;
+  return new Promise((done) => {
+    film.addEventListener("seeked", done, { once: true });
+    setTimeout(done, 1500);
+    film.currentTime = 0;
+  });
 }
 
 async function loadFace(name) {
@@ -222,7 +250,7 @@ async function startVideo() {
   $("videoTitle").textContent = title;
   document.title = title || "Video";
   keepAwake();
-  stopWatching = watchFor(player, Math.max(0.1, getTime() - SETTINGS.hush / 1000), scare);
+  stopWatching = watchFor(player, getTime(), scare);
 }
 
 function stopVideo() {
@@ -269,33 +297,33 @@ function nextRound(round) {
 
 // ---------- 4. The scare ----------
 
-// Everything stops and goes black for an instant. Then it screams.
+// Speed is everything here: the face and the scream go first, the rest can wait.
 function scare() {
-  $("scare").className = "screen";
+  $("scare").className = "go";
   show("scare");
-  player?.pauseVideo();
-  later(SETTINGS.hush, attack);
-}
-
-function attack() {
-  const film = $("film");
-  const usePicture = () => { $("scare").className = "screen picture"; };
-  if (filmReady && !SETTINGS.picture) {
-    $("scare").className = "screen film";
-    if (film.currentTime > 0) film.currentTime = 0;
-    film.play().catch(usePicture);
-  } else usePicture();
   const source = audio.createBufferSource();
   const gain = audio.createGain();
   gain.gain.value = SETTINGS.volume;
   source.buffer = scream;
   source.connect(gain).connect(audio.destination);
   source.start();
+  playFilm();
+  player?.pauseVideo();
   navigator.vibrate?.([140, 30, 1500]);
 
   const shots = [];
   for (const ms of SETTINGS.photoTimes) later(ms, () => { const s = snap(); if (s) shots.push(s); });
   later(Math.max(SETTINGS.scareLength, ...SETTINGS.photoTimes.map((ms) => ms + 100)), () => reveal(shots));
+}
+
+// Swap the still face for the film only once the film has a picture on screen.
+// Phones can take a good part of a second to start one.
+function playFilm() {
+  if (!filmReady || SETTINGS.picture) return;
+  const film = $("film"), swap = () => $("scare").classList.add("film");
+  if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(swap);
+  else film.addEventListener("timeupdate", swap, { once: true });
+  film.play().catch(() => {}); // the still face keeps shaking instead
 }
 
 function snap() {
@@ -311,6 +339,7 @@ function snap() {
 
 async function reveal(shots) {
   $("film").pause();
+  letSoundSleep();
   stopCamera();
   stopVideo();
   wakeLock?.release();
@@ -366,6 +395,7 @@ function reset(message) {
   $("big").removeAttribute("src");
   $("strip").replaceChildren();
   $("film").pause();
+  letSoundSleep();
   stopCamera();
   stopVideo();
   wakeLock?.release();
