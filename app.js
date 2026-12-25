@@ -108,9 +108,9 @@ $("arm").onclick = async () => {
     if (decoy === "video") checkVideo();
     preview?.pauseVideo();
     goFullScreen(); // also hides the web address
-    await Promise.all([startCamera(), loadSound(), loadScare()]);
-    if (decoy === "classic") await startVideo(readYouTubeLink(SETTINGS.classic.link), SETTINGS.classic.scareAt);
-    else if (decoy === "video") await startVideo(link, getTime());
+    await Promise.all(decoy === "classic" ? [startCamera()] : [startCamera(), loadSound(), loadScare()]);
+    if (decoy === "classic") await startVideo(readYouTubeLink(SETTINGS.classic.link), SETTINGS.classic.scareAt, watchReaction);
+    else if (decoy === "video") await startVideo(link, getTime(), scare);
     else show("ready");
   } catch (err) {
     reset(explain(err));
@@ -240,7 +240,7 @@ function keepAwake() {
 
 // ---------- 2 and 3. The decoy video ----------
 
-async function startVideo(video, scareAt) {
+async function startVideo(video, scareAt, then) {
   $("player").classList.toggle("vertical", video.vertical);
   $("videoTitle").textContent = "";
   show("video");
@@ -252,7 +252,7 @@ async function startVideo(video, scareAt) {
   $("videoTitle").textContent = title;
   document.title = title || "Video";
   keepAwake();
-  stopWatching = watchFor(player, scareAt, scare);
+  stopWatching = watchFor(player, scareAt, then);
 }
 
 function stopVideo() {
@@ -312,10 +312,18 @@ function scare() {
   playFilm();
   player?.pauseVideo();
   navigator.vibrate?.([140, 30, 1500]);
+  takePhotos(SETTINGS.scareLength);
+}
 
+// The classic video does its own scaring. Leave it playing and just take the photos.
+function watchReaction() {
+  takePhotos(SETTINGS.classic.photosAfter);
+}
+
+function takePhotos(showAfter) {
   const shots = [];
   for (const ms of SETTINGS.photoTimes) later(ms, () => { const s = snap(); if (s) shots.push(s); });
-  later(Math.max(SETTINGS.scareLength, ...SETTINGS.photoTimes.map((ms) => ms + 100)), () => reveal(shots));
+  later(Math.max(showAfter, ...SETTINGS.photoTimes.map((ms) => ms + 100)), () => reveal(shots));
 }
 
 // Swap the still face for the film only once the film has a picture on screen.

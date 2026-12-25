@@ -4,8 +4,10 @@ const SETTINGS = {
   // YouTube link) or "game" (Odd One Out).
   defaultDecoy: "classic",
 
-  // The classic car ad. Its own zombie walks in at 14.15 seconds, so ours comes just before.
-  classic: { link: "https://www.youtube.com/watch?v=GMgsFZ4rkEI", scareAt: 13.85 },
+  // The classic car ad. It plays untouched, with its own zombie and scream, which
+  // arrive scareAt seconds in. The camera only takes photos. They show up
+  // photosAfter milliseconds later, once the ad's punchline has been on screen.
+  classic: { link: "https://www.youtube.com/watch?v=GMgsFZ4rkEI", scareAt: 14.15, photosAfter: 2600 },
 
   // Seconds of the color game before the scare. The real moment is random,
   // up to a quarter earlier or later, so nobody can count it down.

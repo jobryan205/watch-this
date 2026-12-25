@@ -1,6 +1,6 @@
 # Jumpscare
 
-A prank web app. The victim watches a classic car ad or any YouTube video, or plays a color game (Odd One Out), a face screams at them, and the front camera takes five photos of their reaction.
+A prank web app. The victim watches any YouTube video or plays a color game (Odd One Out), then a creature screams at them and the front camera takes five photos of their reaction. The third choice, the classic car ad, keeps its own original zombie: the owner asked for that, so never put our creature or scream over it. There the app only takes the photos.
 
 The owner has no computer. They make every change from the Code tab in the Claude app on an Android phone and test on the live site. So:
 
